@@ -10,3 +10,25 @@ details.prob {
 	position: relative;
 	left: 30%;
 }
+
+div.center_block {
+	text-align : center;
+}
+
+input, button {
+	background-color: #222;
+	border: 0px #222 solid;
+    	color: #fff;
+	height: 36px;
+	font-family: Consolas;
+    	font-size: 18px;
+	text-align: center;
+}
+
+button:hover {
+	background-color: #444;
+}
+
+button:active {
+	background-color: #111;
+}
