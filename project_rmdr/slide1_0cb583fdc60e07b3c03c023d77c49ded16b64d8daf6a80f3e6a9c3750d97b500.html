@@ -1,0 +1,60 @@
+<html>
+	<head>
+		<title>Project █████████ - Slide #1 : Introduction</title>
+		<link rel="stylesheet" href="https://d2023zyh.github.io/style.css" />
+		<link rel="stylesheet" href="https://d2023zyh.github.io/project_rmdr/style_rmdr.css" />
+	</head>
+	<body>
+		<h1>Project █████████</h1>
+		<h2>Slide #1</h2>
+		<p><a href="https://d2023zyh.github.io/project_rmdr/assets/preview_slide1_e8b50eb1eb71cca511fa6e3eeb789db9dcfe83f41d47c6360f18fdc2363feae9.jpg">Click here to view this slide.</a></p>
+		<br />
+		<h2>Check Your Progress</h2>
+		<div class="center_block">
+			<input id="answer_input" type="number" min="1" max="210" step="1" placeholder="Input answer here..." style="width:500px;" />
+			<button id="answer_check" style="width:100px;">Verify</button>
+			<p id="feedback" style="display:none;"></p>
+		</div>
+	</body>
+	<script>
+		var ans_check = document.getElementById("answer_check");
+		var ans_input = document.getElementById("answer_input");
+		var feedback = document.getElementById("feedback");
+		ans_check.addEventListener("click", () => {
+			if (!ans_input.value) {
+				feedback.style.color = "#ff0000";
+				feedback.style.display = "block";
+				feedback.innerText = "Please Input Your Answer";
+			}
+			else if (!ans_input.checkValidity()) {
+				feedback.style.color = "#ff0000";
+				feedback.style.display = "block";
+				feedback.innerText = "Invalid Input";
+			}
+			else {
+				var real_ans = ans_input.value-0;
+				if (real_ans % 5 != 2) {
+					feedback.style.color = "#ff0000";
+					feedback.style.display = "block";
+					feedback.innerText = "Wrong Answer";
+				}
+				else if (real_ans % 6 != 5) {
+					feedback.style.color = "#ff0000";
+					feedback.style.display = "block";
+					feedback.innerText = "Wrong Answer";
+				}
+				else if (real_ans % 7 != 1) {
+					feedback.style.color = "#ff0000";
+					feedback.style.display = "block";
+					feedback.innerText = "Wrong Answer";
+				}
+				else {
+					feedback.style.color = "#00ff00";
+					feedback.style.display = "block";
+					feedback.innerText = "Correct! Loading next slide...";
+					setTimeout("window.location.href+=\"/../slide2_a718b3544b2307f3f58c369bee42d889d463111b490b83ec30e32ec632e5c944.html\";", 1000);
+				}
+			}
+		});
+	</script>
+</html>
