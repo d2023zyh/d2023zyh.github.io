@@ -60,11 +60,23 @@
 		]
 	},
 	{
-		"title" : "Problem 8 : Distinct Sequence Placement",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem8.jpg"
+		"title" : "Problem 8 : Placement of Distinct Short Sequences",
+		"diff" : {"avg" : 23.00, "stddev" : 3.00},
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem8.jpg",
+		"solutions" : [
+			{"link" : "https://chat.deepseek.com/share/5a9pk2hndvtouqclec", "provider" : "Deepseek"}
+		]
 	},
 	{
 		"title" : "Problem 9 : Decreasing Rational Number",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem9.jpg"
-	}
+		"diff" : {"avg" : 15.33, "stddev" : 0.58},
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem9.jpg",
+		"solutions" : [
+			{"link" : "https://chat.deepseek.com/share/1drx2monb4eq13dtc7", "provider" : "Deepseek"}
+		]
+	},
+	{
+		"title" : "Problem 10 : Counting DAGs",
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem10.jpg"
+	},
 ]
