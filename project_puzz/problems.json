@@ -5,15 +5,15 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem1.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/2koqz6ro4imod0xqqv", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 2 : Stability of the Food Web",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2.jpg",
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2.jpg"
 	},
 	{
 		"title" : "Problem 2+ : Stability of the Food Web EX",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2ex.jpg",
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2ex.jpg"
 	},
 	{
 		"title" : "Problem 3 : Divided by Euler's Totient Function",
@@ -21,7 +21,7 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem3.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/nal9qsttcd8qf4opvc", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 4 : Expectation of Expression",
@@ -29,7 +29,7 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem4.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/opkxu6h0n9bol834a7", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 5 : No Common Factor in The Permutation",
@@ -37,11 +37,11 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem5.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/xn0ch0r1bkkads8ytf", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 5+ : No Common Factor in The Permutation EX",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem5ex.jpg",
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem5ex.jpg"
 	},
 	{
 		"title" : "Problem 6 : Mod of 2 Square Numbers",
@@ -49,7 +49,7 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem6.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/xn0ch0r1bkkads8ytf", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 7 : Random Replacement of An Integer",
@@ -57,14 +57,14 @@
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem7.jpg",
 		"solutions" : [
 			{"link" : "https://chat.deepseek.com/share/1cpuwvl3788xut2kdl", "provider" : "Deepseek"}
-		],
+		]
 	},
 	{
 		"title" : "Problem 8 : Distinct Sequence Placement",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem8.jpg",
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem8.jpg"
 	},
 	{
 		"title" : "Problem 9 : Decreasing Rational Number",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem9.jpg",
-	},
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem9.jpg"
+	}
 ]
