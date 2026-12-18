@@ -1,6 +1,7 @@
 [
 	{
-		"title" : "Problem 1 : Base-a Notation",
+		"id" : "1",
+		"title" : "Base-a Notation",
 		"diff" : {"avg" : 21.33, "stddev" : 1.15},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem1.jpg",
 		"solutions" : [
@@ -8,15 +9,18 @@
 		]
 	},
 	{
-		"title" : "Problem 2 : Stability of the Food Web",
+		"id" : "2",
+		"title" : "Stability of the Food Web",
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2.jpg"
 	},
 	{
-		"title" : "Problem 2+ : Stability of the Food Web EX",
+		"id" : "2+",
+		"title" : "Stability of the Food Web EX",
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem2ex.jpg"
 	},
 	{
-		"title" : "Problem 3 : Divided by Euler's Totient Function",
+		"id" : "3",
+		"title" : "Divided by Euler's Totient Function",
 		"diff" : {"avg" : 18.67, "stddev" : 2.52},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem3.jpg",
 		"solutions" : [
@@ -24,7 +28,8 @@
 		]
 	},
 	{
-		"title" : "Problem 4 : Expectation of Expression",
+		"id" : "4",
+		"title" : "Expectation of Expression",
 		"diff" : {"avg" : 37.67, "stddev" : 4.51},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem4.jpg",
 		"solutions" : [
@@ -32,7 +37,8 @@
 		]
 	},
 	{
-		"title" : "Problem 5 : No Common Factor in The Permutation",
+		"id" : "5",
+		"title" : "No Common Factor in The Permutation",
 		"diff" : {"avg" : 80.50, "stddev" : 2.12},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem5.jpg",
 		"solutions" : [
@@ -40,11 +46,13 @@
 		]
 	},
 	{
-		"title" : "Problem 5+ : No Common Factor in The Permutation EX",
+		"id" : "5+",
+		"title" : "No Common Factor in The Permutation EX",
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem5ex.jpg"
 	},
 	{
-		"title" : "Problem 6 : Mod of 2 Square Numbers",
+		"id" : "6",
+		"title" : "Mod of 2 Square Numbers",
 		"diff" : {"avg" : 61.25, "stddev" : 10.69},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem6.jpg",
 		"solutions" : [
@@ -52,7 +60,8 @@
 		]
 	},
 	{
-		"title" : "Problem 7 : Random Replacement of An Integer",
+		"id" : "7",
+		"title" : "Random Replacement of An Integer",
 		"diff" : {"avg" : 6.00, "stddev" : 0.00},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem7.jpg",
 		"solutions" : [
@@ -60,7 +69,8 @@
 		]
 	},
 	{
-		"title" : "Problem 8 : Placement of Distinct Short Sequences",
+		"id" : "8",
+		"title" : "Placement of Distinct Short Sequences",
 		"diff" : {"avg" : 23.00, "stddev" : 3.00},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem8.jpg",
 		"solutions" : [
@@ -68,7 +78,8 @@
 		]
 	},
 	{
-		"title" : "Problem 9 : Decreasing Rational Number",
+		"id" : "9",
+		"title" : "Decreasing Rational Number",
 		"diff" : {"avg" : 15.33, "stddev" : 0.58},
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem9.jpg",
 		"solutions" : [
@@ -76,7 +87,8 @@
 		]
 	},
 	{
-		"title" : "Problem 10 : Counting DAGs",
+		"id" : "10",
+		"title" : "Counting DAGs",
 		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem10.jpg"
 	}
 ]
