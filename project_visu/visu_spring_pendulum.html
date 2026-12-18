@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visulaizer #2 - Spring Pendulum</title>
+<style>
+  :root{
+    --bg:#080c16;
+    --panel:#111a2e;
+    --panel2:#16203a;
+    --line:#22304e;
+    --txt:#dce6ff;
+    --dim:#8fa2c9;
+    --accent:#4cc9f0;
+    --accent2:#ffb703;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%, #101c33 0%, var(--bg) 60%);
+    color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  header{padding:22px 24px 4px;max-width:1400px;margin:0 auto;}
+  h1{font-size:23px;margin:0;font-weight:600;letter-spacing:.3px;}
+  h1 span{color:var(--accent);font-weight:400;font-size:14px;margin-left:10px;letter-spacing:1px;}
+  .wrap{max-width:1400px;margin:0 auto;padding:10px 24px 70px;}
+
+  /* ---------- simulation layout ---------- */
+  .sim{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 372px;
+    gap:18px;
+    align-items:start;
+  }
+  @media (max-width:1000px){ .sim{grid-template-columns:1fr;} }
+
+  .stage{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+  }
+  canvas{
+    width:100%;
+    aspect-ratio:1/1;
+    display:block;
+    border-radius:10px;
+    background:#070b14;
+    touch-action:none;
+  }
+  .timeline{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .timeline input[type=range]{flex:1;min-width:60px;}
+  #tOut{
+    font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--accent);
+    min-width:66px;text-align:right;
+  }
+
+  .controls{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px 18px;
+    box-shadow:0 12px 34px rgba(0,0,0,.4);
+    max-height:calc(100vh - 60px);
+    overflow:auto;
+  }
+  @media (max-width:1000px){ .controls{max-height:none;} }
+
+  .controls h3{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--dim);margin:16px 0 8px;font-weight:600;
+    border-bottom:1px solid var(--line);padding-bottom:6px;
+  }
+  .controls h3:first-child{margin-top:0;}
+
+  .row{
+    display:grid;grid-template-columns:96px 1fr 74px;
+    align-items:center;gap:8px;margin:7px 0;
+  }
+  .row label{font-size:12.5px;color:var(--dim);white-space:nowrap;}
+  .row label em{font-style:italic;color:#b9c9ea;}
+  .row output{
+    font-size:11.5px;font-variant-numeric:tabular-nums;
+    color:var(--accent);text-align:right;white-space:nowrap;
+  }
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:4px;border-radius:3px;
+    background:linear-gradient(90deg,#2b3d63,#2b3d63);
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);border:2px solid #0b1220;cursor:pointer;
+    box-shadow:0 0 8px rgba(76,201,240,.55);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--accent);border:2px solid #0b1220;cursor:pointer;
+    box-shadow:0 0 8px rgba(76,201,240,.55);
+  }
+
+  .btn{
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:7px 12px;border-radius:8px;font-size:12.5px;cursor:pointer;
+    transition:.15s;font-family:inherit;
+  }
+  .btn:hover{background:#1e2b4a;border-color:#33507f;}
+  .btn:active{transform:translateY(1px);}
+  .btn.accent{border-color:rgba(76,201,240,.55);color:var(--accent);}
+
+  .presets{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px;}
+  .presets .btn{text-align:left;font-size:12px;padding:8px 10px;line-height:1.35;}
+  .presets .btn small{display:block;color:var(--dim);font-size:10.5px;}
+
+  .toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .toggles label{
+    display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);
+    background:var(--panel2);border:1px solid var(--line);
+    padding:5px 10px;border-radius:8px;cursor:pointer;user-select:none;
+  }
+  .toggles input{accent-color:var(--accent);cursor:pointer;}
+  .toggles label:hover{border-color:#33507f;}
+
+  .btns-row{display:flex;gap:8px;margin-top:14px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Spring Pendulum <span>2-D SIMULATION</span></h1>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= SIMULATION ================= -->
+  <div class="sim">
+
+    <!-- ---- stage ---- -->
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div class="timeline">
+        <button class="btn accent" id="playBtn">⏸ Pause</button>
+        <input type="range" id="scrub" min="0" max="0" value="0" step="1">
+        <span id="tOut">0.00 s</span>
+      </div>
+    </div>
+
+    <!-- ---- controls ---- -->
+    <div class="controls">
+
+      <h3>Physical parameters</h3>
+
+      <div class="row">
+        <label for="s_m">Mass <em>m</em></label>
+        <input id="s_m" type="range" min="0.1" max="5" step="0.05" value="1">
+        <output id="o_m">1.00 kg</output>
+      </div>
+      <div class="row">
+        <label for="s_k">Stiffness <em>k</em></label>
+        <input id="s_k" type="range" min="2" max="300" step="1" value="40">
+        <output id="o_k">40 N/m</output>
+      </div>
+      <div class="row">
+        <label for="s_L0">Natural <em>L₀</em></label>
+        <input id="s_L0" type="range" min="0" max="2" step="0.01" value="1">
+        <output id="o_L0">1.00 m</output>
+      </div>
+      <div class="row">
+        <label for="s_g">Gravity <em>g</em></label>
+        <input id="s_g" type="range" min="0" max="20" step="0.1" value="9.8">
+        <output id="o_g">9.8 m/s²</output>
+      </div>
+      <div class="row">
+        <label for="s_c">Damping <em>c</em></label>
+        <input id="s_c" type="range" min="0" max="2" step="0.01" value="0">
+        <output id="o_c">0.00 N·s/m</output>
+      </div>
+      <div class="row">
+        <label for="s_speed">Time scale</label>
+        <input id="s_speed" type="range" min="0.1" max="2" step="0.05" value="1">
+        <output id="o_speed">1.00×</output>
+      </div>
+
+      <h3>Initial state</h3>
+
+      <div class="row">
+        <label for="s_r0">Length <em>r₀</em></label>
+        <input id="s_r0" type="range" min="0.2" max="3" step="0.01" value="1.6">
+        <output id="o_r0">1.60 m</output>
+      </div>
+      <div class="row">
+        <label for="s_th0">Angle <em>θ₀</em></label>
+        <input id="s_th0" type="range" min="0" max="180" step="1" value="30">
+        <output id="o_th0">30°</output>
+      </div>
+      <div class="row">
+        <label for="s_vr0">Radial <em>v_r0</em></label>
+        <input id="s_vr0" type="range" min="-5" max="5" step="0.05" value="0">
+        <output id="o_vr0">0.00 m/s</output>
+      </div>
+      <div class="row">
+        <label for="s_vt0">Tangential <em>v_t0</em></label>
+        <input id="s_vt0" type="range" min="-8" max="8" step="0.05" value="0">
+        <output id="o_vt0">0.00 m/s</output>
+      </div>
+
+      <h3>Presets</h3>
+      <div class="presets" id="presets"></div>
+
+      <h3>Display</h3>
+      <div class="toggles">
+        <label><input type="checkbox" id="t_trail" checked> Trail</label>
+        <label><input type="checkbox" id="t_vectors" checked> Vectors</label>
+        <label><input type="checkbox" id="t_hud" checked> Readouts</label>
+      </div>
+
+      <div class="btns-row">
+        <button class="btn" id="restartBtn" style="flex:1">↺ Restart</button>
+        <button class="btn" id="backBtn" style="flex:1">⏮ Rewind to start</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================================================================
+   DOM
+   ================================================================ */
+const cv      = document.getElementById('cv');
+const ctx     = cv.getContext('2d');
+const scrub   = document.getElementById('scrub');
+const playBtn = document.getElementById('playBtn');
+const tOut    = document.getElementById('tOut');
+
+/* ================================================================
+   STATE
+   ================================================================ */
+const params = { m:1, k:40, L0:1, g:9.8, c:0, speed:1 };
+const initC  = { r0:1.6, th0:30, vr0:0, vt0:0 };
+
+const SUB        = 10;       // RK4 substeps per recorded frame
+const FRAME_DT   = 1/60;     // simulated seconds per frame
+const MAX_FRAMES = 36000;    // 10 minutes of history
+
+let history = [];            // [{t,x,y,vx,vy,E}, ...]
+let idx     = 0;             // current frame being displayed
+let playing = true;
+let ready   = false;
+let scrubbing = false;
+let acc = 0;
+let lastTs = null;
+
+const opts = { trail:true, vectors:true, hud:true };
+
+/* view transform */
+let W = 700, H = 700, scale = 150, pivot = { x:350, y:98 };
+
+/* ================================================================
+   PHYSICS
+   ================================================================ */
+function deriv(s){
+  const r  = Math.hypot(s.x, s.y);
+  const rs = r > 1e-8 ? r : 1e-8;
+  const stretch = r - params.L0;
+  const f = -params.k * stretch / rs;           // radial force divided by r
+  const ax = (f * s.x - params.c * s.vx) / params.m;
+  const ay = (f * s.y - params.c * s.vy) / params.m + params.g;
+  return { x:s.vx, y:s.vy, vx:ax, vy:ay };
+}
+
+function rk4(s, h){
+  const k1 = deriv(s);
+  const a  = { x:s.x + 0.5*h*k1.x, y:s.y + 0.5*h*k1.y,
+               vx:s.vx + 0.5*h*k1.vx, vy:s.vy + 0.5*h*k1.vy };
+  const k2 = deriv(a);
+  const b  = { x:s.x + 0.5*h*k2.x, y:s.y + 0.5*h*k2.y,
+               vx:s.vx + 0.5*h*k2.vx, vy:s.vy + 0.5*h*k2.vy };
+  const k3 = deriv(b);
+  const c  = { x:s.x + h*k3.x, y:s.y + h*k3.y,
+               vx:s.vx + h*k3.vx, vy:s.vy + h*k3.vy };
+  const k4 = deriv(c);
+  return {
+    x:  s.x  + h/6*(k1.x  + 2*k2.x  + 2*k3.x  + k4.x),
+    y:  s.y  + h/6*(k1.y  + 2*k2.y  + 2*k3.y  + k4.y),
+    vx: s.vx + h/6*(k1.vx + 2*k2.vx + 2*k3.vx + k4.vx),
+    vy: s.vy + h/6*(k1.vy + 2*k2.vy + 2*k3.vy + k4.vy)
+  };
+}
+
+function energyOf(s){
+  const r  = Math.hypot(s.x, s.y);
+  const ke = 0.5 * params.m * (s.vx*s.vx + s.vy*s.vy);
+  const pe = 0.5 * params.k * Math.pow(r - params.L0, 2) - params.m * params.g * s.y;
+  return ke + pe;
+}
+
+/* ================================================================
+   HISTORY / TIMELINE
+   ================================================================ */
+function initialState(){
+  const th = initC.th0 * Math.PI / 180;
+  const st = initC.r0 * Math.sin(th);
+  const ct = initC.r0 * Math.cos(th);
+  // r-hat = (sinθ, cosθ),  t-hat = (cosθ, −sinθ)
+  const x  = st;
+  const y  = ct;
+  const vx = initC.vr0 * Math.sin(th) + initC.vt0 * Math.cos(th);
+  const vy = initC.vr0 * Math.cos(th) - initC.vt0 * Math.sin(th);
+  const s = { t:0, x, y, vx, vy };
+  s.E = energyOf(s);
+  return s;
+}
+
+function reset(){
+  history = [ initialState() ];
+  idx = 0;
+  acc = 0;
+  scrub.max = 0;
+  scrub.value = 0;
+}
+
+function advanceOneFrame(){
+  /* (3) re-simulating from an earlier frame? drop the recorded future */
+  if (idx < history.length - 1){
+    history.length = idx + 1;
+  }
+
+  /* now idx === history.length - 1: integrate one new frame */
+  const prev = history[history.length - 1];
+  let s = { x:prev.x, y:prev.y, vx:prev.vx, vy:prev.vy };
+  const h = FRAME_DT / SUB;
+  for (let i = 0; i < SUB; i++) s = rk4(s, h);
+
+  const rec = { t: prev.t + FRAME_DT, x:s.x, y:s.y, vx:s.vx, vy:s.vy };
+  rec.E = energyOf(rec);
+  history.push(rec);
+
+  if (history.length > MAX_FRAMES){ history.shift(); idx--; }
+  idx = history.length - 1;
+}
+
+/* ================================================================
+   RENDERING
+   ================================================================ */
+function resize(){
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  W = rect.width;
+  H = rect.height;
+  cv.width  = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  scale = Math.min(W / 4.6, (H * 0.84) / 3.6);
+  pivot = { x: W / 2, y: H * 0.14 };
+}
+
+const w2sx = x => pivot.x + x * scale;
+const w2sy = y => pivot.y + y * scale;
+
+function drawSpring(x1, y1, x2, y2){
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 3) return;
+
+  const ux = dx / len, uy = dy / len;
+  const px = -uy, py = ux;
+
+  const lead = Math.min(18, len * 0.14);
+  const body = len - 2 * lead;
+  const N    = 32;
+  const amp  = 7;
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 + ux*lead, y1 + uy*lead);
+  for (let i = 1; i < N; i++){
+    const t   = i / N;
+    const al  = lead + t * body;
+    const off = (i % 2 === 0) ? -amp : amp;
+    ctx.lineTo(x1 + ux*al + px*off, y1 + uy*al + py*off);
+  }
+  ctx.lineTo(x2 - ux*lead, y2 - uy*lead);
+  ctx.lineTo(x2, y2);
+
+  ctx.strokeStyle = '#7aa2f7';
+  ctx.lineWidth   = 2.2;
+  ctx.lineJoin    = 'round';
+  ctx.lineCap     = 'round';
+  ctx.shadowColor = 'rgba(90,140,255,.45)';
+  ctx.shadowBlur  = 8;
+  ctx.stroke();
+  ctx.shadowBlur  = 0;
+}
+
+function arrow(x1, y1, x2, y2, color){
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ux = dx / len, uy = dy / len;
+  const head = Math.min(11, len * 0.35);
+
+  ctx.strokeStyle = color;
+  ctx.fillStyle   = color;
+  ctx.lineWidth   = 2.4;
+  ctx.lineCap     = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - ux*head*0.85, y2 - uy*head*0.85);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - ux*head - uy*head*0.55, y2 - uy*head + ux*head*0.55);
+  ctx.lineTo(x2 - ux*head + uy*head*0.55, y2 - uy*head - ux*head*0.55);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/* --- (2) labelled tag attached to a vector: name + value --- */
+function vecLabel(x1, y1, x2, y2, text, color, side){
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 16) return;                 // arrow too short — skip the tag
+
+  const ux = dx / len, uy = dy / len;
+  const nx = -uy, ny = ux;              // perpendicular unit vector
+
+  ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const w = ctx.measureText(text).width + 14;
+  const h = 19;
+
+  // just beyond the arrow tip, nudged sideways so v/a tags don't overlap
+  let lx = x2 + ux * 15 + nx * side * 13;
+  let ly = y2 + uy * 15 + ny * side * 13;
+
+  // keep the tag inside the canvas
+  lx = Math.max(w/2 + 4, Math.min(W - w/2 - 4, lx));
+  ly = Math.max(h/2 + 4, Math.min(H - h/2 - 4, ly));
+
+  ctx.save();
+  roundRect(lx - w/2, ly - h/2, w, h, 6);
+  ctx.fillStyle = 'rgba(8,14,26,0.80)';
+  ctx.fill();
+  ctx.globalAlpha = 0.6;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = color;
+  ctx.fillText(text, lx, ly);
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+}
+
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y,     x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x,     y + h, r);
+  ctx.arcTo(x,     y + h, x,     y,     r);
+  ctx.arcTo(x,     y,     x + w, y,     r);
+  ctx.closePath();
+}
+
+function draw(){
+  if (!history.length) return;
+  const s = history[idx];
+
+  const r     = Math.hypot(s.x, s.y);
+  const theta = Math.atan2(s.x, s.y);          // from the downward vertical
+  const v     = Math.hypot(s.vx, s.vy);
+  const d     = deriv(s);
+  const aMag  = Math.hypot(d.vx, d.vy);
+  const E0    = history[0].E;
+  const drift = (Math.abs(E0) > 1e-9) ? ((s.E - E0) / Math.abs(E0)) * 100 : 0;
+
+  /* ---------- background ---------- */
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0a1122');
+  bg.addColorStop(1, '#04070e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  /* ---------- grid (1 m spacing) ---------- */
+  ctx.strokeStyle = 'rgba(90,130,220,0.10)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let n = -8; n <= 8; n++){
+    const gx = Math.round(pivot.x + n * scale) + 0.5;
+    if (gx > 0 && gx < W){ ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+    const gy = Math.round(pivot.y + n * scale) + 0.5;
+    if (gy > 0 && gy < H){ ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+  }
+  ctx.stroke();
+
+  /* ---------- trail ---------- */
+  if (opts.trail){
+    const start = Math.max(0, idx - 1500);
+    if (idx - start > 1){
+      ctx.beginPath();
+      for (let i = start; i <= idx; i++){
+        const p = history[i];
+        const px = w2sx(p.x), py = w2sy(p.y);
+        if (i === start) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = 'rgba(76,201,240,0.38)';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+  }
+
+  /* ---------- pivot / ceiling ---------- */
+  ctx.fillStyle = '#243252';
+  ctx.fillRect(pivot.x - 46, pivot.y - 24, 92, 7);
+  ctx.beginPath();
+  ctx.arc(pivot.x, pivot.y, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#7aa2f7';
+  ctx.fill();
+
+  /* ---------- spring + ball ---------- */
+  const bx = w2sx(s.x);
+  const by = w2sy(s.y);
+
+  drawSpring(pivot.x, pivot.y, bx, by);
+
+  const radius = 8 + 4 * Math.cbrt(params.m);
+
+  const glow = ctx.createRadialGradient(bx - radius*0.35, by - radius*0.35, radius*0.15, bx, by, radius);
+  glow.addColorStop(0, '#bfe9ff');
+  glow.addColorStop(0.45, '#4cc9f0');
+  glow.addColorStop(1, '#0b6a91');
+
+  ctx.beginPath();
+  ctx.arc(bx, by, radius, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.shadowColor = 'rgba(76,201,240,0.75)';
+  ctx.shadowBlur = 18;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  /* ---------- vectors + labels ---------- */
+  if (opts.vectors){
+    const vScale = scale * 0.14;    // px per (m/s)
+    const aScale = scale * 0.022;   // px per (m/s²)
+
+    const vTipX = bx + s.vx * vScale, vTipY = by + s.vy * vScale;
+    const aTipX = bx + d.vx * aScale, aTipY = by + d.vy * aScale;
+
+    arrow(bx, by, vTipX, vTipY, '#4ade80');
+    arrow(bx, by, aTipX, aTipY, '#ffb703');
+
+    vecLabel(bx, by, vTipX, vTipY,
+             'v = ' + v.toFixed(2) + ' m/s', '#4ade80', 1);
+    vecLabel(bx, by, aTipX, aTipY,
+             'a = ' + aMag.toFixed(2) + ' m/s²', '#ffb703', -1);
+  }
+
+  /* ---------- HUD ---------- */
+  if (opts.hud){
+    const lines = [
+      't = ' + s.t.toFixed(2) + ' s',
+      'r = ' + r.toFixed(3) + ' m   (L\u2080 = ' + params.L0.toFixed(2) + ')',
+      '\u03B8 = ' + (theta * 180 / Math.PI).toFixed(1) + '\u00B0',
+      '|v| = ' + v.toFixed(2) + ' m/s',
+      '|a| = ' + aMag.toFixed(2) + ' m/s\u00B2',
+      'E = ' + s.E.toFixed(3) + ' J   \u0394E/E\u2080 = ' + drift.toFixed(3) + '%'
+    ];
+
+    ctx.font = '13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textBaseline = 'top';
+
+    const wBox = 216, hBox = lines.length * 17 + 16;
+    ctx.fillStyle = 'rgba(8,14,26,0.72)';
+    ctx.strokeStyle = 'rgba(76,201,240,0.22)';
+    ctx.lineWidth = 1;
+    roundRect(12, 12, wBox, hBox, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(214,228,255,0.92)';
+    lines.forEach((ln, i) => ctx.fillText(ln, 22, 21 + i * 17));
+  }
+
+  /* ---------- timeline UI ---------- */
+  if (!scrubbing){
+    scrub.max   = Math.max(0, history.length - 1);
+    scrub.value = idx;
+  }
+  tOut.textContent = s.t.toFixed(2) + ' s';
+}
+
+/* ================================================================
+   MAIN LOOP
+   ================================================================ */
+function loop(ts){
+  if (lastTs === null) lastTs = ts;
+  let realDt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (realDt > 0.25) realDt = 0.25;
+
+  if (playing){
+    acc += realDt * params.speed;
+    let guard = 0;
+    while (acc >= FRAME_DT && guard++ < 30){
+      acc -= FRAME_DT;
+      advanceOneFrame();
+    }
+    if (acc > FRAME_DT) acc = 0;
+  } else {
+    acc = 0;
+  }
+
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ================================================================
+   UI BINDING
+   ================================================================ */
+/* --- (1) any parameter change: reset AND pause --- */
+function bindSlider(id, fmt, onInput){
+  const el  = document.getElementById('s_' + id);
+  const out = document.getElementById('o_' + id);
+  const handler = () => {
+    const v = parseFloat(el.value);
+    out.textContent = fmt(v);
+    onInput(v);
+    if (ready){
+      reset();
+      setPlaying(false);
+    }
+  };
+  el.addEventListener('input', handler);
+  handler();
+  return el;
+}
+
+function setVal(id, v){
+  const el = document.getElementById('s_' + id);
+  if (!el) return;
+  el.value = v;
+  el.dispatchEvent(new Event('input'));
+}
+
+/* --- physical parameters --- */
+bindSlider('m',     v => v.toFixed(2) + ' kg',    v => params.m = v);
+bindSlider('k',     v => v.toFixed(0) + ' N/m',   v => params.k = v);
+bindSlider('L0',    v => v.toFixed(2) + ' m',     v => params.L0 = v);
+bindSlider('g',     v => v.toFixed(1) + ' m/s²',  v => params.g = v);
+bindSlider('c',     v => v.toFixed(2) + ' N·s/m', v => params.c = v);
+bindSlider('speed', v => v.toFixed(2) + '×',      v => params.speed = v);
+
+/* --- initial state --- */
+bindSlider('r0',  v => v.toFixed(2) + ' m',   v => initC.r0  = v);
+bindSlider('th0', v => v.toFixed(0) + '°',    v => initC.th0 = v);
+bindSlider('vr0', v => v.toFixed(2) + ' m/s', v => initC.vr0 = v);
+bindSlider('vt0', v => v.toFixed(2) + ' m/s', v => initC.vt0 = v);
+
+/* --- display toggles --- */
+document.getElementById('t_trail').addEventListener('change', e => opts.trail   = e.target.checked);
+document.getElementById('t_vectors').addEventListener('change', e => opts.vectors = e.target.checked);
+document.getElementById('t_hud').addEventListener('change', e => opts.hud     = e.target.checked);
+
+/* --- timeline --- */
+scrub.addEventListener('input', () => {
+  idx = parseInt(scrub.value, 10) || 0;
+});
+scrub.addEventListener('pointerdown', () => {
+  scrubbing = true;
+  setPlaying(false);
+});
+window.addEventListener('pointerup', () => { scrubbing = false; });
+window.addEventListener('pointercancel', () => { scrubbing = false; });
+
+function setPlaying(p){
+  playing = p;
+  playBtn.textContent = p ? '⏸ Pause' : '▶ Play';
+}
+
+playBtn.addEventListener('click', () => setPlaying(!playing));
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  reset();
+  setPlaying(true);
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  idx = 0;
+  setPlaying(false);
+});
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT'){
+    e.preventDefault();
+    setPlaying(!playing);
+  }
+});
+
+/* ================================================================
+   PRESETS
+   ================================================================ */
+function circularPreset(){
+  /* g = 0, exact circular orbit: k(r−L₀) = m v²/r */
+  const m = 1, k = 40, L0 = 1, r = 1.5;
+  const v = Math.sqrt(k * (r - L0) * r / m);
+  return {
+    p: { m, k, L0, g:0, c:0, speed:1 },
+    i: { r0:r, th0:0, vr0:0, vt0:+v.toFixed(4) }
+  };
+}
+
+const PRESETS = {
+  radial: {
+    title: 'Radial oscillation (vertical)',
+    sub:   'T = 2π√(m/k) ≈ 0.99 s',
+    p: { m:1, k:40, L0:1, g:9.8, c:0, speed:1 },
+    i: { r0:1.8, th0:0, vr0:0, vt0:0 }
+  },
+  pendulum: {
+    title: 'Pendulum-like (stiff spring)',
+    sub:   'small θ, T ≈ 2π√(r_eq/g) ≈ 2.07 s',
+    p: { m:1, k:150, L0:1, g:9.8, c:0, speed:1 },
+    i: { r0:1.0653, th0:15, vr0:0, vt0:0 }
+  },
+  circle: {
+    title: 'Circular orbit (g = 0)',
+    sub:   'exact circle, T ≈ 1.72 s',
+    p: circularPreset().p,
+    i: circularPreset().i
+  },
+  ellipse: {
+    title: 'L₀ = 0, g = 0 — exact ellipse',
+    sub:   '2-D harmonic oscillator, T = 2π√(m/k)',
+    p: { m:1, k:40, L0:0, g:0, c:0, speed:1 },
+    i: { r0:1.5, th0:0, vr0:0, vt0:2 }
+  },
+  chaotic: {
+    title: 'Large amplitude — strongly coupled',
+    sub:   'spring goes slack, chaotic regime',
+    p: { m:1, k:30, L0:1, g:9.8, c:0, speed:1 },
+    i: { r0:1.9, th0:80, vr0:0, vt0:0 }
+  }
+};
+
+function applyPreset(key){
+  const P = PRESETS[key];
+  /* setting each slider triggers reset() + pause; then settle at t = 0 */
+  for (const k in P.p) setVal(k, P.p[k]);
+  for (const k in P.i) setVal(k, P.i[k]);
+  reset();
+  setPlaying(false);
+}
+
+const presetBox = document.getElementById('presets');
+Object.keys(PRESETS).forEach(key => {
+  const P = PRESETS[key];
+  const b = document.createElement('button');
+  b.className = 'btn';
+  b.innerHTML = P.title + '<small>' + P.sub + '</small>';
+  b.addEventListener('click', () => applyPreset(key));
+  presetBox.appendChild(b);
+});
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+resize();
+if (window.ResizeObserver){
+  new ResizeObserver(resize).observe(cv);
+} else {
+  window.addEventListener('resize', resize);
+}
+
+reset();
+ready = true;
+setPlaying(true);
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
