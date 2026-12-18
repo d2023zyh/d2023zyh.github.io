@@ -45,7 +45,7 @@
 		for (i=start_item;i<end_item;i++) {
 			var cur_area = document.getElementById("prob_display{id}".replaceAll("{id}", i));
 			cur_area.innerHTML += "<summary>Problems {realid} : {title}</summary>"
-				.replaceAll("{realid}", PROBLEMS[i]["id"]);
+				.replaceAll("{realid}", PROBLEMS[i]["id"])
 				.replaceAll("{title}", PROBLEMS[i]["title"]);
 			if (PROBLEMS[i]["diff"]) {
 				cur_area.innerHTML += "<p class=\"left\">The difficulty of this problem is {avg}, with std.dev. = {stddev}</p>"
