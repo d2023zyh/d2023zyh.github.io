@@ -99,7 +99,11 @@
 	{
 		"id" : "12",
 		"title" : "Divisible Polynomial",
-		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem12.jpg"
+		"diff" : {"avg" : 38.00, "stddev" : 2.00},
+		"prob_link" : "https://d2023zyh.github.io/project_puzz/assets/problem12.jpg",
+		"solutions" : [
+			{"link" : "https://chat.deepseek.com/share/a75amvfmpvnm5hm07p", "provider" : "Deepseek"}
+		]
 	},
 	{
 		"id" : "13",
